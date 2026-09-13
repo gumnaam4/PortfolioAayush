@@ -98,7 +98,7 @@ CONFIG.CURRENT = {
   educationOrg: '',
 
   // Short description of what you're working on (project name or short phrase)
-  workingOn: 'Personal AI OS & Project of ML',
+  workingOn: 'Acing something & Project of ML',
 
   // Current focus such as 'Preparing for GATE', 'Learning FastAPI', etc.
   focus: "Maintaining streak, not snapchat; it's leetcode",
