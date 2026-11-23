@@ -94,14 +94,14 @@ const CONFIG = {
   ------------------------------------------------------------------ */
 CONFIG.CURRENT = {
   // Education lines (e.g. '5th Semester', 'SRM Institute of Science & Technology')
-  educationTitle: 'Coping Up with Vth Sem',
+  educationTitle: 'Acing end sem.',
   educationOrg: '',
 
   // Short description of what you're working on (project name or short phrase)
-  workingOn: 'Acing something & Project of ML',
+  workingOn: 'Upcoming intern at Scoreme.',
 
   // Current focus such as 'Preparing for GATE', 'Learning FastAPI', etc.
-  focus: "Maintaining streak, not snapchat; it's leetcode",
+  focus: "Academic syllabus completion.......😭",
 
   // Availability - free-text. Use 'Available' for green status, otherwise any text (e.g. 'Busy until 2026-09-10')
   availability: 'Available',
