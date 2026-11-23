@@ -104,7 +104,7 @@ CONFIG.CURRENT = {
   focus: "Academic syllabus completion.......😭",
 
   // Availability - free-text. Use 'Available' for green status, otherwise any text (e.g. 'Busy until 2026-09-10')
-  availability: 'Available',
+  availability: 'Unavailable',
 };
 
 /* ------------------------------------------------------------------
