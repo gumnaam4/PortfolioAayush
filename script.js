@@ -1,32 +1,3 @@
-/* ─── THREE.JS GLOBAL SPACE BG ─── */
-(function(){
-  const canvas=document.getElementById('space-canvas');
-  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(65,1,.1,1200);
-  camera.position.z=90;
-  function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,2));camera.aspect=w/h;camera.updateProjectionMatrix();}
-  resize();window.addEventListener('resize',resize);
-  function stars(count,color,size){
-    const geo=new THREE.BufferGeometry(),pos=new Float32Array(count*3);
-    for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*420;pos[i*3+1]=(Math.random()-.5)*420;pos[i*3+2]=(Math.random()-.5)*300-60;}
-    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    return new THREE.Points(geo,new THREE.PointsMaterial({color,size,transparent:true,opacity:.78}));
-  }
-  scene.add(stars(1400,0xffffff,.42));scene.add(stars(350,0x00f2fe,.45));scene.add(stars(220,0x7c3aed,.38));
-  function nebula(count,color,spread,z){
-    const geo=new THREE.BufferGeometry(),pos=new Float32Array(count*3);
-    for(let i=0;i<count;i++){const r=Math.random()*spread,a=Math.random()*Math.PI*2;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=(Math.random()-.5)*spread*.4;pos[i*3+2]=Math.sin(a)*r+z;}
-    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    return new THREE.Points(geo,new THREE.PointsMaterial({color,size:1.1,transparent:true,opacity:.12}));
-  }
-  scene.add(nebula(280,0x7c3aed,105,-125));scene.add(nebula(200,0x00f2fe,85,-105));scene.add(nebula(140,0xff6b6b,65,-90));
-  let mx=0,my=0;
-  document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;});
-  let t=0;
-  (function loop(){requestAnimationFrame(loop);t+=.0012;const sf=window.scrollY/(document.body.scrollHeight-window.innerHeight||1);camera.position.x+=(mx*5-camera.position.x)*.018;camera.position.y+=(-my*5-camera.position.y)*.018;scene.rotation.y=t*.04+sf*Math.PI*.5;scene.rotation.x=sf*Math.PI*.12;renderer.render(scene,camera);})();
-})();
-
 /* ─── SCROLL PROGRESS BAR ─── */
 window.addEventListener('scroll',()=>{
   const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight||1))*100;
@@ -115,7 +86,7 @@ CONFIG.CURRENT = {
 const PROJECTS = [
   {
   id: 'safaro',
-  title: 'Safaro [Founder]',
+  title: 'Safaro · Founder',
   short: 'Reverse travel marketplace connecting travellers with agencies for personalized trip planning.',
   problem: 'Helps travellers find suitable agencies and packages based on their specific requirements.',
   tech: ['Python', 'Django', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
@@ -178,26 +149,6 @@ const PROJECTS = [
   live: 'Links will be available soon....'
 },
 
-{
-  id: 'hostel-needs',
-  title: 'Hostel related Project(Name ye to Finalised)',
-  short: 'Platform helping hostel students find essential products and services conveniently.',
-  problem: 'Makes everyday hostel necessities easier to discover and access.',
-  tech: ['Python', 'Django', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
-  status: 'In Progress',
-  github: 'Links will be available soon....',
-  live: 'Links will be available soon....'
-},
-{
-  id: 'More',
-  title: 'More Projects Coming Soon.......',
-  short: ' ',
-  problem: 'There is a lot of problems to solve',
-  tech: ['Braining...'],
-  status: 'In Progress',
-  github: 'Links will be available soon....',
-  live: 'Links will be available soon....'
-}
 ];
 
 function renderProjects() {
@@ -206,8 +157,20 @@ function renderProjects() {
   grid.innerHTML = '';
 
   PROJECTS.forEach((p, idx) => {
-    const card = document.createElement('div');
-    card.className = 'project-card rv';
+    const card = document.createElement('article');
+    card.className = `project-card rv project-${p.id}`;
+
+    const preview = document.createElement('div');
+    preview.className = 'project-preview';
+    preview.setAttribute('aria-hidden', 'true');
+    const previewIndex = document.createElement('span');
+    previewIndex.className = 'preview-index';
+    previewIndex.textContent = `SELECTED WORK / ${String(idx + 1).padStart(2, '0')}`;
+    const previewTitle = document.createElement('span');
+    previewTitle.className = 'preview-title';
+    previewTitle.textContent = p.title;
+    preview.appendChild(previewIndex);
+    preview.appendChild(previewTitle);
 
     const title = document.createElement('div'); title.className = 'proj-title'; title.textContent = p.title;
     const status = document.createElement('div'); status.className = 'proj-status';
@@ -218,19 +181,34 @@ function renderProjects() {
 
     const desc = document.createElement('div'); desc.className = 'proj-desc'; desc.textContent = p.short || 'Add a concise project description in the central PROJECTS array in script.js.';
 
-    const prob = document.createElement('div'); prob.className = 'proj-problem'; if (p.problem) prob.textContent = 'Problem: ' + p.problem;
-
     const tech = document.createElement('div'); tech.className = 'proj-tech'; tech.textContent = p.tech && p.tech.length ? p.tech.join(' · ') : '';
 
     const ctas = document.createElement('div'); ctas.className = 'proj-ctas';
-    // For static-hosted portfolio, open the simple projects landing page
-    const githubLink = document.createElement('a'); githubLink.className='proj-btn'; githubLink.href = 'projects.html'; githubLink.target='_self'; githubLink.rel='noopener'; githubLink.textContent='GitHub'; ctas.appendChild(githubLink);
-    const visitLink = document.createElement('a'); visitLink.className='proj-btn'; visitLink.href = 'projects.html'; visitLink.target='_self'; visitLink.rel='noopener'; visitLink.textContent='Visit'; ctas.appendChild(visitLink);
+    const links = [
+      { label: 'GitHub', href: p.github },
+      { label: 'Live project', href: p.live },
+    ].filter(link => /^https?:\/\//i.test(link.href || ''));
+    if (links.length) {
+      links.forEach(link => {
+        const anchor = document.createElement('a');
+        anchor.className = 'proj-btn';
+        anchor.href = link.href;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.textContent = link.label;
+        ctas.appendChild(anchor);
+      });
+    } else {
+      const note = document.createElement('span');
+      note.className = 'project-link-note';
+      note.textContent = 'Repository and demo links not published yet.';
+      ctas.appendChild(note);
+    }
 
+    card.appendChild(preview);
     card.appendChild(status);
     card.appendChild(title);
     card.appendChild(desc);
-    if (p.problem) card.appendChild(prob);
     if (p.tech && p.tech.length) card.appendChild(tech);
     card.appendChild(ctas);
 
@@ -600,7 +578,7 @@ function renderLangGrid(langs) {
   if (!grid || !langs.length) return;
   grid.innerHTML = '';
   langs.forEach((lang, i) => {
-    const grad = colorMap[lang.name] || 'linear-gradient(90deg,#00f2fe,#7c3aed)';
+    const grad = colorMap[lang.name] || 'linear-gradient(90deg,#a69a82,#d0c4ae)';
     const item = document.createElement('div');
     item.className = `litem rv${i ? ` d${i}` : ''}`;
     item.innerHTML = `<div class="ltop"><span class="lname">${lang.name}</span><span class="lpct">${lang.percent}%</span></div><div class="lbar"><div class="lfill" style="background:${grad}" data-w="${lang.percent}%"></div></div>`;
@@ -664,8 +642,7 @@ async function loadLeetCode() {
   } else if (cached) {
     renderLeetCode(cached.data);
   } else {
-    /* Hard fallback so it never shows dashes */
-    renderLeetCode({ total:'200+', easy:'50+', medium:'100+', hard:'40', ranking: '790950' });
+    renderLeetCode({ total:'—', easy:'—', medium:'—', hard:'—', ranking: null });
     setStatsStatus(' ', true);
   }
 }
@@ -763,7 +740,7 @@ const CERTS = [
     title:'IoT (Internet of Things) Wireless & Cloud Computing Emerging Technologies',
     date: 'April 2026',
     desc: 'Gained practical knowledge of IoT, wireless technologies, cloud computing, AWS, cloud-based integration, and emerging technology architectures.',
-    pdf:  'assets/certificates/Iot & Cloud computing.pdf ',
+    pdf:  'assets/certificates/Iot & Cloud computing.pdf',
     placeholder: false,
     icon: '☁️',
   },
@@ -1134,8 +1111,20 @@ function handleSubmit(btn) {
    MOBILE NAV
    ───────────────────────────────────────────── */
 function toggleMob() {
-  document.getElementById('mobNav').classList.toggle('open');
+  const menu = document.getElementById('mobNav');
+  const button = document.getElementById('hburg');
+  const isOpen = menu.classList.toggle('open');
+  menu.setAttribute('aria-hidden', String(!isOpen));
+  button.setAttribute('aria-expanded', String(isOpen));
+  button.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
 }
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.getElementById('mobNav').classList.contains('open')) {
+    toggleMob();
+    document.getElementById('hburg').focus();
+  }
+});
 
 /* ─────────────────────────────────────────────
    HERO ENTRANCE ANIMATION
